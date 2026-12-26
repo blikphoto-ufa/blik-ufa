@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>БЛИК — Выездная фотостудия • Уфа</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Manrope & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Лёгкая библиотека для генерации QR прямо в браузере -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Manrope', 'sans-serif'],
+                    },
+                    colors: {
+                        blik: {
+                            bg: '#0B0B0D',
+                            card: '#141418',
+                            cardHover: '#1A1A20',
+                            border: 'rgba(255, 255, 255, 0.08)',
+                            gold: '#D4AF37',
+                            goldLight: '#E5C158',
+                            goldDark: '#A68621',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #0B0B0D;
+            color: #F4F4F5;
+            overflow-x: hidden;
+        }
+        /* Аккуратное золотистое фоновое свечение */
+        .gold-glow-bg {
+            background:
+                radial-gradient(circle at 15% 10%, rgba(212, 175, 55, 0.12), transparent 40%),
+                radial-gradient(circle at 85% 30%, rgba(229, 193, 88, 0.07), transparent 45%),
+                radial-gradient(circle at 50% 90%, rgba(212, 175, 55, 0.06), transparent 50%),
+                #0B0B0D;
+        }
+        .gold-text {
+            background: linear-gradient(135deg, #F3DC8A 0%, #D4AF37 50%, #B89022 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .gold-btn {
+            background: linear-gradient(135deg, #E5C158 0%, #D4AF37 100%);
+            color: #0B0B0D;
+            box-shadow: 0 8px 28px rgba(212, 175, 55, 0.22);
+        }
+        .gold-btn:hover {
+            filter: brightness(1.06);
+            box-shadow: 0 10px 34px rgba(212, 175, 55, 0.34);
+        }
+        .card-glass {
+            background: rgba(20, 20, 24, 0.88);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(16px);
+        }
+        .card-gold-border {
+            border-color: rgba(212, 175, 55, 0.38);
+            box-shadow: 0 0 36px rgba(212, 175, 55, 0.08);
+        }
+        #qr-container img, #qr-container canvas,
+        #fullscreen-qr-box img, #fullscreen-qr-box canvas {
+            border-radius: 12px;
+            display: block;
+            margin: 0 auto;
+        }
+        /* Плавное появление модалок */
+        .modal-enter {
+            animation: fadeScale 0.2s ease-out forwards;
+        }
+        @keyframes fadeScale {
+            from { opacity: 0; transform: scale(0.96); }
+            to { opacity: 1; transform: scale(1); }
+        }
+    </style>
+</head>
+<body class="gold-glow-bg min-h-screen flex flex-col font-sans antialiased selection:bg-blik-gold/30 selection:text-white">
+
+    <!-- ==================== 1. ШАПКА ==================== -->
+    <header class="sticky top-0 z-40 border-b border-white/10 bg-[#0B0B0D]/80 backdrop-blur-xl">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-3">
+            <!-- Логотип -->
+            <a href="#" class="flex items-center gap-3 group shrink-0">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-blik-goldLight to-blik-goldDark flex items-center justify-center shadow-lg shadow-blik-gold/20">
+                    <span class="font-display font-extrabold text-[#0B0B0D] text-lg sm:text-xl leading-none">Б</span>
+                </div>
+                <div class="leading-tight">
+                    <div class="font-display font-extrabold text-lg sm:text-xl tracking-[0.18em] gold-text">БЛИК</div>
+                    <div class="text-[10px] sm:text-[11px] text-zinc-400 font-medium tracking-wide">Выездная фотостудия • Уфа</div>
+                </div>
+            </a>
+
+            <!-- Навигация (десктоп) -->
+            <nav class="hidden md:flex items-center gap-6 text-sm text-zinc-300 font-medium">
+                <a href="#get-photos" class="hover:text-blik-goldLight transition-colors">Забрать фото</a>
+                <a href="#how-it-works" class="hover:text-blik-goldLight transition-colors">Как это работает</a>
+                <a href="#pricing" class="hover:text-blik-goldLight transition-colors">Тарифы</a>
+                <a href="#contacts" class="hover:text-blik-goldLight transition-colors">Контакты</a>
+            </nav>
+
+            <!-- Кнопки действий -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button onclick="openGuestQrModal()" class="px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl border border-blik-gold/40 bg-blik-gold/10 hover:bg-blik-gold/20 text-blik-goldLight text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 whitespace-nowrap">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H4a1 1 0 01-1-1V4zm12 0a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V4zM3 16a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H4a1 1 0 01-1-1v-4zm12-1h2m4 0h-2m0 0v2m0 4h2m-4-2v2m-2 0h2m4-4v2"/>
+                    </svg>
+                    <span class="hidden sm:inline">Экран для гостей (QR)</span>
+                    <span class="sm:hidden">QR</span>
+                </button>
+                <button onclick="openBookingModal('')" class="gold-btn px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap">
+                    Забронировать
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1">
+        <!-- ==================== 2. HERO-БЛОК ==================== -->
+        <section class="relative max-w-6xl mx-auto px-4 sm:px-6 pt-14 pb-16 sm:pt-24 sm:pb-24 text-center">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-blik-gold/30 bg-blik-gold/10 text-blik-goldLight text-xs sm:text-sm font-medium mb-7">
+                <span class="w-2 h-2 rounded-full bg-blik-goldLight animate-pulse"></span>
+                Старт работы — 1 квартал 2027 • Приём заявок открывается в январе
+            </div>
+
+            <h1 class="font-display font-extrabold text-3xl sm:text-5xl lg:text-6xl tracking-tight text-white max-w-4xl mx-auto leading-[1.12] mb-6">
+                Живые кадры на вашем мероприятии —
+                <span class="gold-text">в моменте и без ожидания</span>
+            </h1>
+
+            <p class="text-zinc-400 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed mb-10">
+                Полноценная выездная фотостудия в Уфе со студийным светом, моментальной печатью фотографий 10×15 и удобной выдачей оригиналов гостям прямо во время праздника.
+            </p>
+
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 max-w-md sm:max-w-none mx-auto">
+                <a href="#get-photos" class="gold-btn w-full sm:w-auto px-7 py-3.5 rounded-2xl font-bold text-sm sm:text-base transition-all inline-flex items-center justify-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                    </svg>
+                    Получить фото с мероприятия
+                </a>
+                <a href="#pricing" class="w-full sm:w-auto px-7 py-3.5 rounded-2xl border border-white/15 bg-white/5 hover:bg-white/10 text-white font-semibold text-sm sm:text-base transition-all inline-flex items-center justify-center">
+                    Тарифы и услуги
+                </a>
+            </div>
+        </section>
+
+        <!-- ==================== 3. БЛОК ВЫДАЧИ ФОТО (QR) ==================== -->
+        <section id="get-photos" class="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 scroll-mt-20">
+            <div class="card-glass card-gold-border rounded-3xl p-6 sm:p-10 relative overflow-hidden">
+                <!-- Заголовок блока + кнопка шестерёнки (Админ) -->
+                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-8">
+                    <div>
+                        <div class="text-xs font-bold uppercase tracking-[0.2em] text-blik-goldLight mb-2">Выдача для гостей</div>
+                        <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-white">Забрать фото с мероприятия</h2>
+                        <p class="text-zinc-400 text-sm sm:text-base mt-2 max-w-xl">
+                            Выберите удобный способ ниже — фотографии доступны в оригинальном качестве без регистрации.
+                        </p>
+                    </div>
+                    <button onclick="toggleAdminPanel()" title="Режим администратора — смена ссылок" class="self-start sm:self-auto px-3.5 py-2 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 hover:border-blik-gold/40 text-zinc-300 hover:text-blik-goldLight text-xs font-semibold transition-all flex items-center gap-2 shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        </svg>
+                        Настроить ссылки
+                    </button>
+                </div>
+
+                <!-- Скрытая панель администратора для быстрой смены ссылок и генерации QR -->
+                <div id="admin-panel" class="hidden mb-8 p-5 sm:p-6 rounded-2xl bg-[#0B0B0D]/90 border border-blik-gold/30">
+                    <div class="flex flex-col lg:flex-row gap-6 items-start">
+                        <div class="flex-1 w-full space-y-4">
+                            <div class="text-sm font-bold text-blik-goldLight flex items-center gap-2">
+                                <span>⚙️ Быстрая смена ссылок (режим администратора)</span>
+                            </div>
+                            <p class="text-xs text-zinc-400">
+                                Изменения сохраняются прямо в браузере и сразу обновляют кнопки и QR-код — удобно для тестирования перед мероприятием.
+                            </p>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-medium text-zinc-300 mb-1.5">Ссылка на Яндекс.Диск (альбом)</label>
+                                    <input id="input-ydisk" type="url" placeholder="https://disk.yandex.ru/d/..." class="w-full px-3.5 py-2.5 rounded-xl bg-blik-card border border-white/15 focus:border-blik-gold focus:outline-none text-sm text-white placeholder-zinc-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-zinc-300 mb-1.5">Ссылка на ВКонтакте (бот / сообщения)</label>
+                                    <input id="input-vk" type="url" placeholder="https://vk.com/im?sel=..." class="w-full px-3.5 py-2.5 rounded-xl bg-blik-card border border-white/15 focus:border-blik-gold focus:outline-none text-sm text-white placeholder-zinc-500">
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-3 pt-1">
+                                <button onclick="saveLinks()" class="gold-btn px-4 py-2 rounded-xl text-xs font-bold">Сохранить и обновить QR</button>
+                                <button onclick="openGuestQrModal()" class="px-4 py-2 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-xs font-semibold text-white">Открыть QR на весь экран</button>
+                                <span id="admin-save-status" class="text-xs text-emerald-400 hidden">✓ Ссылки обновлены</span>
+                            </div>
+                        </div>
+
+                        <!-- Превью QR-кода -->
+                        <div class="shrink-0 bg-white p-3.5 rounded-2xl shadow-xl mx-auto lg:mx-0 text-center">
+                            <div id="qr-container" class="w-[144px] h-[144px] flex items-center justify-center"></div>
+                            <div class="text-[11px] font-bold text-zinc-900 mt-2">QR для Яндекс.Диска</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Две крупные кнопки-карточки для гостей -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <!-- Карточка Яндекс.Диск -->
+                    <a id="btn-ydisk-link" href="https://disk.yandex.ru/" target="_blank" rel="noopener noreferrer" class="group p-6 sm:p-7 rounded-2xl bg-[#1A1A20]/90 border border-white/10 hover:border-blik-gold/60 transition-all flex flex-col justify-between gap-5">
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="w-12 h-12 rounded-2xl bg-blik-gold/15 border border-blik-gold/30 flex items-center justify-center text-blik-goldLight">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/>
+                                    </svg>
+                                </div>
+                                <span class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[11px] font-semibold">Без сжатия</span>
+                            </div>
+                            <h3 class="font-display font-bold text-xl text-white group-hover:text-blik-goldLight transition-colors mb-2">
+                                Яндекс.Диск (Оригиналы без сжатия)
+                            </h3>
+                            <p class="text-sm text-zinc-300 leading-relaxed">
+                                <strong class="text-blik-goldLight">Вход не нужен.</strong> Нажмите кнопку «Скачать» или «Скачать всё», чтобы сохранить фото в максимальном качестве.
+                            </p>
+                        </div>
+                        <div class="flex items-center justify-between pt-2 border-t border-white/10 text-sm font-semibold text-blik-goldLight">
+                            <span>Открыть альбом</span>
+                            <svg class="w-5 h-5 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                            </svg>
+                        </div>
+                    </a>
+
+                    <!-- Карточка ВКонтакте -->
+                    <a id="btn-vk-link" href="https://vk.com/" target="_blank" rel="noopener noreferrer" class="group p-6 sm:p-7 rounded-2xl bg-[#1A1A20]/90 border border-white/10 hover:border-blik-gold/60 transition-all flex flex-col justify-between gap-5">
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="w-12 h-12 rounded-2xl bg-blik-gold/15 border border-blik-gold/30 flex items-center justify-center text-blik-goldLight">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
+                                    </svg>
+                                </div>
+                                <span class="px-3 py-1 rounded-full bg-white/10 border border-white/15 text-zinc-300 text-[11px] font-semibold">Удобно с телефона</span>
+                            </div>
+                            <h3 class="font-display font-bold text-xl text-white group-hover:text-blik-goldLight transition-colors mb-2">
+                                ВКонтакте (Быстро в личку)
+                            </h3>
+                            <p class="text-sm text-zinc-300 leading-relaxed">
+                                Если нет времени открывать Диск — напишите код сессии боту, и фото придут прямо в сообщения.
+                            </p>
+                        </div>
+                        <div class="flex items-center justify-between pt-2 border-t border-white/10 text-sm font-semibold text-blik-goldLight">
+                            <span>Перейти к боту ВК</span>
+                            <svg class="w-5 h-5 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                            </svg>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 4. КАК ЭТО РАБОТАЕТ ==================== -->
+        <section id="how-it-works" class="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-20 scroll-mt-20">
+            <div class="text-center mb-12">
+                <div class="text-xs font-bold uppercase tracking-[0.2em] text-blik-goldLight mb-2">Процесс</div>
+                <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-white">Как это работает</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Шаг 1 -->
+                <div class="card-glass rounded-3xl p-7 relative overflow-hidden">
+                    <div class="font-display font-extrabold text-5xl text-blik-gold/20 mb-4 leading-none">01</div>
+                    <h3 class="font-display font-bold text-lg text-white mb-2.5">
+                        Снимаем на выездной фотозоне
+                    </h3>
+                    <p class="text-sm text-zinc-400 leading-relaxed">
+                        Разворачиваем студийный свет на вашей площадке в Уфе и делаем живые, чёткие портреты гостей в течение всего мероприятия.
+                    </p>
+                </div>
+
+                <!-- Шаг 2 -->
+                <div class="card-glass rounded-3xl p-7 relative overflow-hidden">
+                    <div class="font-display font-extrabold text-5xl text-blik-gold/20 mb-4 leading-none">02</div>
+                    <h3 class="font-display font-bold text-lg text-white mb-2.5">
+                        Сразу на экране и в печати 10×15
+                    </h3>
+                    <p class="text-sm text-zinc-400 leading-relaxed">
+                        Фотографии мгновенно появляются на экране и отправляются на моментальную печать фотографий 10×15 — гости уносят живые карточки с собой.
+                    </p>
+                </div>
+
+                <!-- Шаг 3 -->
+                <div class="card-glass rounded-3xl p-7 relative overflow-hidden">
+                    <div class="font-display font-extrabold text-5xl text-blik-gold/20 mb-4 leading-none">03</div>
+                    <h3 class="font-display font-bold text-lg text-white mb-2.5">
+                        Оригиналы по QR и в ВК
+                    </h3>
+                    <p class="text-sm text-zinc-400 leading-relaxed">
+                        Гости забирают снимки по QR-коду или прямо в личные сообщения ВКонтакте. Готовые кадры со съёмки — в течение 48 часов.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 5. УСЛУГИ И ТАРИФЫ ==================== -->
+        <section id="pricing" class="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-20 scroll-mt-20">
+            <div class="text-center mb-12">
+                <div class="text-xs font-bold uppercase tracking-[0.2em] text-blik-goldLight mb-2">Форматы</div>
+                <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-white">Услуги и тарифы</h2>
+                <p class="text-zinc-400 text-sm sm:text-base mt-3 max-w-xl mx-auto">
+                    QR-выдача и моментальная печать фотографий 10×15 уже включены в оба основных тарифа выездной фотостудии.
+                </p>
+            </div>
+
+            <!-- Два основных тарифа -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                <!-- Тариф «Базовый» -->
+                <div class="card-glass rounded-3xl p-7 sm:p-9 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-4">
+                            <h3 class="font-display font-extrabold text-2xl text-white">Тариф «Базовый»</h3>
+                            <span class="px-3 py-1 rounded-full bg-white/10 text-zinc-300 text-xs font-semibold">Стандарт</span>
+                        </div>
+                        <p class="text-zinc-400 text-sm mb-6">Оптимальный формат для дней рождения, корпоративов и камерных праздников.</p>
+
+                        <ul class="space-y-3.5 text-sm text-zinc-200 mb-8">
+                            <li class="flex items-start gap-3">
+                                <span class="text-blik-goldLight font-bold mt-0.5">✓</span>
+                                <span>Выездная фотозона со студийным светом</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="text-blik-goldLight font-bold mt-0.5">✓</span>
+                                <span>Работа фотографа на площадке</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="text-blik-goldLight font-bold mt-0.5">✓</span>
+                                <span>Моментальная печать фотографий 10×15</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="text-blik-goldLight font-bold mt-0.5">✓</span>
+                                <span>Выдача оригиналов по QR и в ВК</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="text-blik-goldLight font-bold mt-0.5">✓</span>
+                                <span>Готовые кадры в течение 48 часов</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <button onclick="openBookingModal('Тариф «Базовый»')" class="w-full py-3.5 rounded-2xl border border-blik-gold/50 bg-blik-gold/10 hover:bg-blik-gold/20 text-blik-goldLight font-bold text-sm transition-all">
+                        Оставить заявку на «Базовый»
+                    </button>
+                </div>
+
+                <!-- Тариф «Полный» -->
+                <div class="card-glass card-gold-border rounded-3xl p-7 sm:p-9 flex flex-col justify-between relative">
+                    <div class="absolute -top-3 right-6 px-3.5 py-1 rounded-full gold-btn text-[11px] font-extrabold uppercase tracking-wider">
+                        Популярный
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-4">
+                            <h3 class="font-display font-extrabold text-2xl gold-text">Тариф «Полный»</h3>
+                            <span class="px-3 py-1 rounded-full bg-blik-gold/15 text-blik-goldLight text-xs font-semibold">Максимум</span>
+                        </div>
+                        <p class="text-zinc-400 text-sm mb-6">Для свадеб, крупных мероприятий и событий, где никто не останется без кадра.</p>
+
+                        <ul class="space-y-3.5 text-sm text-zinc-200 mb-8">
+                            <li class="flex items-start gap-3">
+                                <span class="text-blik-goldLight font-bold mt-0.5">✓</span>
+                                <span>Расширенное время работы на мероприятии</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="text-blik-goldLight font-bold mt-0.5">✓</span>
+                                <span>Выездная фотозона со студийным светом</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="text-blik-goldLight font-bold mt-0.5">✓</span>
+                                <span>Моментальная печать фотографий 10×15 без ограничений по желанию гостей</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="text-blik-goldLight font-bold mt-0.5">✓</span>
+                                <span>Выдача оригиналов по QR и в ВК</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="text-blik-goldLight font-bold mt-0.5">✓</span>
+                                <span>Готовые кадры в течение 48 часов</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <button onclick="openBookingModal('Тариф «Полный»')" class="gold-btn w-full py-3.5 rounded-2xl font-bold text-sm transition-all">
+                        Оставить заявку на «Полный»
+                    </button>
+                </div>
+            </div>
+
+            <!-- Отдельная карточка «Выездной фотограф» -->
+            <div class="card-glass rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+                <div class="max-w-2xl">
+                    <div class="inline-block px-3 py-1 rounded-full bg-white/10 text-zinc-300 text-[11px] font-semibold uppercase tracking-wider mb-3">
+                        Начальный формат по Уфе
+                    </div>
+                    <h3 class="font-display font-bold text-xl sm:text-2xl text-white mb-2">Выездной фотограф</h3>
+                    <p class="text-sm text-zinc-400 leading-relaxed">
+                        Съёмка с накамерной вспышкой, без громоздких стоек — отличный вариант для камерных мероприятий, домашних встреч и небольших праздников.
+                    </p>
+                </div>
+                <button onclick="openBookingModal('Выездной фотограф')" class="shrink-0 w-full md:w-auto px-6 py-3.5 rounded-2xl border border-white/15 bg-white/5 hover:bg-white/10 hover:border-blik-gold/40 text-white font-semibold text-sm transition-all">
+                    Уточнить дату
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== 6. КОНТАКТЫ И СОЦСЕТИ ==================== -->
+        <section id="contacts" class="max-w-6xl mx-auto px-4 sm:px-6 pt-12 pb-20 scroll-mt-20">
+            <div class="card-glass rounded-3xl p-7 sm:p-12 text-center">
+                <div class="text-xs font-bold uppercase tracking-[0.2em] text-blik-goldLight mb-2">Связь с нами</div>
+                <h2 class="font-display font-extrabold text-2xl sm:text-4xl text-white mb-3">
+                    Готовы обсудить ваше мероприятие?
+                </h2>
+                <p class="text-zinc-400 text-sm sm:text-base max-w-xl mx-auto mb-8">
+                    Оставьте заявку на январь или напишите нам в удобную соцсеть — ответим и подберём формат под вашу площадку в Уфе.
+                </p>
+
+                <div class="flex flex-wrap items-center justify-center gap-3 mb-8">
+                    <a href="https://vk.com/" target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 hover:border-blik-gold/50 text-sm font-semibold text-white transition-all">
+                        ВКонтакте
+                    </a>
+                    <a href="https://t.me/" target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 hover:border-blik-gold/50 text-sm font-semibold text-white transition-all">
+                        Telegram
+                    </a>
+                    <a href="https://instagram.com/" target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 hover:border-blik-gold/50 text-sm font-semibold text-white transition-all">
+                        Instagram
+                    </a>
+                    <a href="https://www.threads.net/" target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 hover:border-blik-gold/50 text-sm font-semibold text-white transition-all">
+                        Threads
+                    </a>
+                </div>
+
+                <button onclick="openBookingModal('Заявка на январь')" class="gold-btn px-8 py-4 rounded-2xl font-bold text-sm sm:text-base transition-all">
+                    Оставить заявку на январь
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== 7. ПОДВАЛ ==================== -->
+    <footer class="border-t border-white/10 py-8 text-center">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 text-xs sm:text-sm text-zinc-500">
+            © БЛИК — Выездная фотостудия, Уфа
+        </div>
+    </footer>
+
+    <!-- ==================== МОДАЛЬНОЕ ОКНО: ЭКРАН ДЛЯ ГОСТЕЙ (QR) ==================== -->
+    <div id="guest-qr-modal" class="fixed inset-0 z-50 hidden bg-[#0B0B0D]/95 backdrop-blur-2xl flex items-center justify-center p-4">
+        <div class="modal-enter relative w-full max-w-lg card-glass card-gold-border rounded-3xl p-8 sm:p-10 text-center">
+            <button onclick="closeGuestQrModal()" class="absolute top-4 right-4 w-9 h-9 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-zinc-300 flex items-center justify-center text-lg">
+                ✕
+            </button>
+            <div class="font-display font-extrabold text-2xl tracking-[0.2em] gold-text mb-1">БЛИК</div>
+            <div class="text-xs text-zinc-400 uppercase tracking-widest mb-6">Сканируйте, чтобы забрать фото</div>
+
+            <div class="bg-white p-5 rounded-3xl inline-block shadow-2xl shadow-blik-gold/15 mb-6">
+                <div id="fullscreen-qr-box" class="w-[240px] h-[240px] flex items-center justify-center"></div>
+            </div>
+
+            <p class="text-sm text-zinc-300 leading-relaxed max-w-sm mx-auto">
+                Наведите камеру телефона на QR-код и нажмите <strong class="text-blik-goldLight">«Скачать»</strong> — вход в Яндекс не требуется.
+            </p>
+        </div>
+    </div>
+
+    <!-- ==================== МОДАЛЬНОЕ ОКНО: ЗАЯВКА ==================== -->
+    <div id="booking-modal" class="fixed inset-0 z-50 hidden bg-[#0B0B0D]/85 backdrop-blur-xl flex items-center justify-center p-4">
+        <div class="modal-enter relative w-full max-w-md card-glass rounded-3xl p-6 sm:p-8">
+            <button onclick="closeBookingModal()" class="absolute top-4 right-4 w-9 h-9 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-zinc-300 flex items-center justify-center text-lg">
+                ✕
+            </button>
+
+            <div id="booking-form-wrap">
+                <div class="text-xs font-bold uppercase tracking-[0.2em] text-blik-goldLight mb-1">Бронирование</div>
+                <h3 class="font-display font-extrabold text-2xl text-white mb-2">Заявка на январь</h3>
+                <p class="text-xs text-zinc-400 mb-6">Заполните контакты — мы свяжемся, чтобы закрепить дату и детали.</p>
+
+                <form onsubmit="submitBooking(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-medium text-zinc-300 mb-1">Ваше имя</label>
+                        <input id="bk-name" required type="text" placeholder="Например, Алина" class="w-full px-4 py-3 rounded-xl bg-[#0B0B0D] border border-white/15 focus:border-blik-gold focus:outline-none text-sm text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-zinc-300 mb-1">Телефон или Telegram / ВК</label>
+                        <input id="bk-contact" required type="text" placeholder="+7 (9XX) XXX-XX-XX или @username" class="w-full px-4 py-3 rounded-xl bg-[#0B0B0D] border border-white/15 focus:border-blik-gold focus:outline-none text-sm text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-zinc-300 mb-1">Формат</label>
+                        <select id="bk-tariff" class="w-full px-4 py-3 rounded-xl bg-[#0B0B0D] border border-white/15 focus:border-blik-gold focus:outline-none text-sm text-white">
+                            <option value="Тариф «Базовый»">Тариф «Базовый»</option>
+                            <option value="Тариф «Полный»">Тариф «Полный»</option>
+                            <option value="Выездной фотограф">Выездной фотограф</option>
+                            <option value="Ещё не выбрал(а)">Ещё не выбрал(а)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-zinc-300 mb-1">Дата и комментарий (необязательно)</label>
+                        <textarea id="bk-note" rows="2" placeholder="Дата, площадка, примерно сколько гостей..." class="w-full px-4 py-2.5 rounded-xl bg-[#0B0B0D] border border-white/15 focus:border-blik-gold focus:outline-none text-sm text-white resize-none"></textarea>
+                    </div>
+                    <button type="submit" class="gold-btn w-full py-3.5 rounded-2xl font-bold text-sm mt-2">
+                        Отправить заявку
+                    </button>
+                </form>
+            </div>
+
+            <div id="booking-success" class="hidden text-center py-6">
+                <div class="w-14 h-14 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 flex items-center justify-center text-2xl mx-auto mb-4">✓</div>
+                <h3 class="font-display font-bold text-xl text-white mb-2">Заявка принята!</h3>
+                <p class="text-sm text-zinc-400 mb-6">Спасибо! Мы свяжемся с вами в ближайшее время.</p>
+                <button onclick="closeBookingModal()" class="gold-btn px-6 py-2.5 rounded-xl text-sm font-bold">Закрыть</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== ЛОГИКА (JS) ==================== -->
+    <script>
+        // Дефолтные ссылки (можно менять здесь или прямо в панели администратора на сайте)
+        const DEFAULT_YDISK = 'https://disk.yandex.ru/';
+        const DEFAULT_VK = 'https://vk.com/';
+
+        let currentYdisk = localStorage.getItem('blik_ydisk_url') || DEFAULT_YDISK;
+        let currentVk = localStorage.getItem('blik_vk_url') || DEFAULT_VK;
+
+        function applyLinksAndQr() {
+            document.getElementById('btn-ydisk-link').href = currentYdisk;
+            document.getElementById('btn-vk-link').href = currentVk;
+            document.getElementById('input-ydisk').value = currentYdisk;
+            document.getElementById('input-vk').value = currentVk;
+
+            // Генерация QR в панели администратора
+            const qrSmall = document.getElementById('qr-container');
+            qrSmall.innerHTML = '';
+            new QRCode(qrSmall, {
+                text: currentYdisk,
+                width: 144,
+                height: 144,
+                colorDark: '#0B0B0D',
+                colorLight: '#FFFFFF',
+                correctLevel: QRCode.CorrectLevel.M
+            });
+
+            // Генерация QR на весь экран для гостей
+            const qrBig = document.getElementById('fullscreen-qr-box');
+            qrBig.innerHTML = '';
+            new QRCode(qrBig, {
+                text: currentYdisk,
+                width: 240,
+                height: 240,
+                colorDark: '#0B0B0D',
+                colorLight: '#FFFFFF',
+                correctLevel: QRCode.CorrectLevel.M
+            });
+        }
+
+        function toggleAdminPanel() {
+            const panel = document.getElementById('admin-panel');
+            panel.classList.toggle('hidden');
+        }
+
+        function saveLinks() {
+            const yVal = document.getElementById('input-ydisk').value.trim();
+            const vVal = document.getElementById('input-vk').value.trim();
+
+            if (yVal) {
+                currentYdisk = yVal;
+                localStorage.setItem('blik_ydisk_url', currentYdisk);
+            }
+            if (vVal) {
+                currentVk = vVal;
+                localStorage.setItem('blik_vk_url', currentVk);
+            }
+
+            applyLinksAndQr();
+
+            const status = document.getElementById('admin-save-status');
+            status.classList.remove('hidden');
+            setTimeout(() => status.classList.add('hidden'), 2500);
+        }
+
+        // Модальное окно «Экран для гостей (QR)»
+        function openGuestQrModal() {
+            applyLinksAndQr();
+            document.getElementById('guest-qr-modal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeGuestQrModal() {
+            document.getElementById('guest-qr-modal').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        // Модальное окно заявки
+        function openBookingModal(tariff) {
+            document.getElementById('booking-form-wrap').classList.remove('hidden');
+            document.getElementById('booking-success').classList.add('hidden');
+            if (tariff) {
+                const select = document.getElementById('bk-tariff');
+                for (let opt of select.options) {
+                    if (opt.value === tariff) {
+                        select.value = tariff;
+                        break;
+                    }
+                }
+            }
+            document.getElementById('booking-modal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeBookingModal() {
+            document.getElementById('booking-modal').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        function submitBooking(e) {
+            e.preventDefault();
+            document.getElementById('booking-form-wrap').classList.add('hidden');
+            document.getElementById('booking-success').classList.remove('hidden');
+            e.target.reset();
+        }
+
+        // Закрытие модалок по Escape
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeGuestQrModal();
+                closeBookingModal();
+            }
+        });
+
+        // Инициализация при загрузке
+        window.addEventListener('DOMContentLoaded', applyLinksAndQr);
+    </script>
+</body>
+</html>

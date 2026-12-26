@@ -366,7 +366,14 @@
       text-align: center;
       font-size: 12px;
       color: var(--muted);
+      line-height: 2;
     }
+    footer a {
+      color: var(--muted);
+      text-decoration: underline;
+      margin: 0 8px;
+    }
+    footer a:hover { color: var(--gold-light); }
 
     /* MODAL */
     .modal-backdrop {
@@ -427,6 +434,17 @@
     .field input:focus, .field select:focus {
       outline: none;
       border-color: var(--gold);
+    }
+    .legal-note {
+      font-size: 11px;
+      color: #888;
+      text-align: center;
+      margin-top: 10px;
+      line-height: 1.4;
+    }
+    .legal-note a {
+      color: var(--gold);
+      text-decoration: underline;
     }
     .form-status {
       margin-top: 12px;
@@ -496,6 +514,7 @@
             <a href="#photos">Забрать фото</a>
             <a href="#pricing">Тарифы</a>
             <a href="#contacts">Контакты</a>
+            <a href="offer.html">Договор-оферта</a>
           </div>
         </div>
       </div>
@@ -619,7 +638,11 @@
   </main>
 
   <footer>
-    <div class="container">© 2026–2027 БЛИК — Выездная фотостудия, Уфа</div>
+    <div class="container">
+      © 2026–2027 БЛИК — Выездная фотостудия, Уфа<br>
+      <a href="offer.html">Договор-оферта</a>
+      <a href="privacy.html">Политика конфиденциальности</a>
+    </div>
   </footer>
 
   <!-- MODAL ЗАЯВКИ -->
@@ -653,6 +676,9 @@
         </div>
         <button type="submit" class="btn btn-gold" style="width: 100%; padding: 14px;" id="submitBtn">Отправить заявку</button>
         <a href="https://vk.me/blikufa" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="width: 100%; padding: 12px; margin-top: 10px;">Написать в сообщения ВК</a>
+        <div class="legal-note">
+          Нажимая кнопку, вы соглашаетесь с <a href="privacy.html" target="_blank">политикой конфиденциальности</a> и <a href="offer.html" target="_blank">условиями оферты</a>.
+        </div>
         <div class="form-status" id="formStatus"></div>
       </form>
     </div>

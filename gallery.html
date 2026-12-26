@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Наши кадры — БЛИК</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0a;
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #f5f5f5;
+      --gold: #e5c158;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(10, 10, 10, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .logo {
+      font-family: 'Oswald', sans-serif;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--text);
+      text-decoration: none;
+    }
+    .back-btn {
+      padding: 9px 16px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      text-decoration: none;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .back-btn:hover { border-color: var(--gold); color: var(--gold); }
+    main {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 48px 20px 80px;
+    }
+    h1 {
+      font-family: 'Oswald', sans-serif;
+      text-align: center;
+      color: var(--gold);
+      font-size: clamp(32px, 5vw, 48px);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 36px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .photo-card {
+      aspect-ratio: 4 / 5;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #141414;
+      border: 1px solid rgba(229, 193, 88, 0.2);
+    }
+    .photo-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <a href="index.html" class="logo">БЛИК</a>
+      <a href="index.html" class="back-btn">← На главную</a>
+    </div>
+  </header>
+
+  <main>
+    <h1>Наши кадры</h1>
+    <div class="grid" id="galleryGrid"></div>
+  </main>
+
+  <script>
+    const grid = document.getElementById('galleryGrid');
+    const maxPhotos = 20; // проверяет photo1.jpg ... photo20.jpg
+
+    for (let i = 1; i <= maxPhotos; i++) {
+      const card = document.createElement('div');
+      card.className = 'photo-card';
+      const img = document.createElement('img');
+      img.src = `images/photo${i}.jpg`;
+      img.alt = '';
+      // Если файла нет — полностью удаляем карточку, чтобы не было пустых квадратов
+      img.onerror = () => card.remove();
+      card.appendChild(img);
+      grid.appendChild(card);
+    }
+  </script>
+</body>
+</html>
